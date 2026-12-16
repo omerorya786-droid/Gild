@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gold Ledger">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Gold Ledger</title>
+<style>
+:root{--bg:#080808;--card:#101010;--card2:#1a1a1a;--g:#D4AF37;--gd:#8a6d1f;--pale:#F5E6A8;--mute:rgba(245,230,168,.6);--line:#2e2a1e;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--pale);font-family:Tahoma,"Segoe UI",system-ui,sans-serif;line-height:1.7}
+body{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+main{max-width:560px;margin:0 auto;padding:16px 14px 48px}
+.brand{display:flex;align-items:center;gap:12px;direction:ltr;margin:4px 0 14px}
+.brand svg{width:56px;height:56px;border-radius:14px;flex:none}
+h1{margin:0;font-size:1.7rem;font-weight:800;color:var(--g);}
+.tag{margin:0;color:var(--mute);font-size:.8rem;direction:ltr;letter-spacing:2px}
+.badge{display:inline-block;margin-top:4px;padding:1px 10px;border-radius:999px;font-size:.74rem;font-weight:700;direction:rtl;border:1px solid var(--g)}
+.badge.ok{background:var(--g);color:#000}
+.badge.wait{background:#000;color:var(--g)}
+h2{font-size:1.05rem;margin:0 0 10px;color:var(--g)}
+section{background:var(--card);border:1px solid var(--line);border-right:4px solid var(--g);border-radius:14px;padding:16px;margin-bottom:14px}
+section.hero{background:linear-gradient(150deg,#1d1808,#000 70%);border:1px solid var(--g);border-right:4px solid var(--g)}
+.hero small{color:var(--mute);display:block;font-size:.8rem}
+.big{direction:ltr;text-align:right;font-size:2.8rem;font-weight:800;color:var(--g);line-height:1.2;}
+.big i{font-style:normal;font-size:1rem;color:var(--mute);margin-right:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.grid>div{background:var(--card2);border-radius:12px;padding:8px 10px;border:1px solid var(--line);border-top:3px solid var(--g)}
+.grid b{display:block;direction:ltr;text-align:right;font-size:1.05rem}
+.up{color:var(--g);}.down{color:var(--gd)}
+.seg{display:flex;border:1px solid var(--g);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.seg button{flex:1;padding:10px;border:0;background:#1f1d16;color:#F5E6A8;font:inherit;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"].buy{background:linear-gradient(180deg,#FFE9A6,#F0C84F);color:#1a1300}
+.seg button[aria-pressed="true"].sell{background:#4a3d14;color:#FFE9A6;box-shadow:inset 0 0 0 2px #F2D06B}
+label{display:block;font-size:.85rem;color:var(--mute);margin:8px 0 3px}
+input,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0c0c;color:var(--pale);caret-color:var(--g);font:inherit;direction:ltr;text-align:right}
+input::placeholder,textarea::placeholder{color:rgba(212,175,55,.35)}
+input:focus,textarea:focus{border-color:var(--g);box-shadow:0 0 0 2px rgba(212,175,55,.25)}
+textarea{min-height:96px;font-size:.78rem;direction:ltr;text-align:left;font-family:"Courier New",monospace}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;align-items:end}
+.go{width:100%;margin-top:12px;padding:12px;border:0;border-radius:12px;background:linear-gradient(180deg,#FFE9A6,#F0C84F);color:#1a1300;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
+.ghost{border:1px solid #F2D06B;background:#2a2410;color:#FFE9A6;border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.note{font-size:.82rem;color:var(--mute);margin:6px 0 0}
+.err{color:var(--g);font-size:.88rem;min-height:1.3em;margin:8px 0 0;font-weight:700}
+.box{background:#000;border:1px dashed var(--g);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:700;min-height:3em}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.pill{display:inline-block;min-width:3.2em;text-align:center;border-radius:8px;padding:0 8px;font-size:.82rem;font-weight:800}
+.pill.buy{background:var(--g);color:#000}
+.pill.sell{background:#000;color:var(--g);border:1px solid var(--g)}
+.meta{font-size:.8rem;color:var(--mute)}
+.num{direction:ltr;unicode-bidi:embed}
+.del{border:1px solid #8a6d1f;background:#1f1d16;color:#F5E6A8;border-radius:8px;padding:2px 10px;font:inherit;cursor:pointer}
+.empty{color:var(--mute)}
+.split div.r{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.split div.r:first-child{border-top:0}
+svg.chart{width:100%;height:auto;display:block}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+[hidden]{display:none!important}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chip{border:1px solid #8a6d1f;background:#1f1d16;color:#F5E6A8;border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
+.chip[aria-expanded="true"]{background:linear-gradient(180deg,#FFE9A6,#F0C84F);color:#1a1300;border-color:#F2D06B}
+.quotebar{background:#1d1808;border:1px solid #8a6d1f;border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:.92rem}
+.panel{border-right-color:#F2D06B}
+label.chk{display:flex;align-items:center;gap:8px;margin:12px 0 0;color:#F5E6A8;font-size:.9rem}
+input[type=checkbox]{width:auto;accent-color:#D4AF37}
+.toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);max-width:536px;margin:0 auto;background:#F5E6A8;color:#1a1300;border-radius:12px;padding:10px 14px;font-weight:700;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+.list li .rt{flex:1}
+
+.brand .menuBtn{margin-left:auto}
+.menuBtn{width:44px;height:44px;border-radius:12px;border:1px solid #8a6d1f;background:#1f1d16;color:#F5E6A8;font-size:1.3rem;cursor:pointer;flex:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30}
+.side{position:fixed;top:0;bottom:0;right:0;width:min(78vw,290px);background:#0e0d09;border-left:1px solid #8a6d1f;z-index:31;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);display:flex;flex-direction:column;gap:6px;overflow-y:auto;transform:translateX(100%);visibility:hidden;transition:transform .25s ease,visibility .25s}
+.side.open{transform:none;visibility:visible}
+.sideHead{display:flex;align-items:center;justify-content:space-between;color:#D4AF37;font-weight:800;font-size:1.1rem;margin-bottom:8px}
+.side>button[data-go]{display:flex;align-items:center;gap:12px;width:100%;text-align:right;padding:12px 12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#F5E6A8;font:inherit;font-size:1rem;cursor:pointer}
+.side>button[data-go] i{font-style:normal;font-size:1.25rem;width:1.8rem;text-align:center}
+.side>button[data-go][aria-current="page"]{background:#2a2410;border-color:#F2D06B;color:#FFE9A6;font-weight:800}
+@media (prefers-reduced-motion:reduce){.side{transition:none}}
+.prow{display:grid;grid-template-columns:1.3fr 1fr auto;gap:10px;align-items:end;margin-bottom:4px}
+.prow .del{padding:10px 12px}
+.del.arm{background:#4a3d14;color:#FFE9A6;border-color:#F2D06B}
+.del:disabled{opacity:.4;cursor:not-allowed}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <svg viewBox="0 0 64 64" role="img" aria-label="Gold Ledger icon" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7E7A9"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#8E6A16"/></linearGradient></defs>
+      <rect width="64" height="64" fill="#0b0a06"/>
+      <circle cx="32" cy="32" r="25" fill="url(#gg)"/>
+      <circle cx="32" cy="32" r="21.5" fill="#0e0c06"/>
+      <circle cx="32" cy="32" r="19.2" fill="none" stroke="url(#gg)" stroke-width=".8"/>
+      <text x="32" y="37.5" text-anchor="middle" font-family="Georgia,serif" font-size="17" font-weight="700" fill="url(#gg)">AO</text>
+      <rect x="24" y="42.2" width="16" height="1.7" rx=".85" fill="url(#gg)"/>
+    </svg>
+    <div><h1>Gold Ledger</h1><p class="tag">TRACK · TRADE · GROW</p>
+      <span id="offBadge" class="badge wait">⏳ در حال بررسی آفلاین...</span></div>
+  <button type="button" class="menuBtn" id="menuBtn" aria-label="باز کردن منو" aria-expanded="false" aria-controls="side">☰</button>
+  </div>
+
+  <div class="quotebar" id="quoteBar" hidden></div>
+  <section class="hero" data-view="home" aria-live="polite">
+    <small>طلای موجود</small>
+    <div class="big"><i>گرم</i><b id="grams">0</b></div>
+    <div class="grid">
+      <div class="t1"><small>پول نقد</small><b id="cash">0</b></div>
+      <div class="t2"><small>سود/ضرر به گرم</small><b id="profit">0</b></div>
+      <div class="t3"><small>میانگین قیمت خرید</small><b id="avg">-</b></div>
+      <div class="t4"><small>آخرین قیمت / تعداد معامله</small><b id="lastcnt">-</b></div>
+    </div>
+  </section>
+
+  <section class="panel" id="pQuote" data-view="quote">
+    <h2>جمله‌ی انگیزشی امروز</h2>
+    <div class="box" id="qText" style="font-size:1.05rem"></div>
+    <label class="chk"><input type="checkbox" id="qShow"> جمله‌ی روز بالای صفحه همیشه نشان داده شود</label>
+    <div class="tools"><button type="button" class="ghost" id="qNext">جمله‌ی دیگر</button></div>
+  </section>
+
+  <section class="panel" id="pRules" data-view="rules">
+    <h2>قوانین معامله‌ی ما</h2>
+    <ul class="list" id="ruleList"></ul>
+    <label for="ruleIn">قانون جدید</label>
+    <input id="ruleIn" type="text" style="direction:rtl" maxlength="200" placeholder="مثلاً: بدون مشورت، معامله نمی‌کنم">
+    <div class="tools"><button type="button" class="ghost" id="ruleAdd">افزودن قانون</button></div>
+    <p class="note">این قوانین فقط روی همین گوشی ذخیره می‌شوند و در پشتیبان‌گیری هم هستند.</p>
+  </section>
+
+  <section class="panel" id="pAlert" data-view="alerts">
+    <h2>اعلان‌ها و قیمت زنده</h2>
+    <p class="note" style="margin-top:0">وقتی آنلاین شوی، قیمت را از اینترنت می‌گیرم و با هدف‌های خرید و فروشت مقایسه می‌کنم.</p>
+    <div class="two">
+      <div><label for="xCur">پول (کد سه‌حرفی)</label><input id="xCur" type="text" maxlength="3" value="AFN" style="text-transform:uppercase"></div>
+      <div><label for="xKarat">عیار</label><input id="xKarat" type="number" inputmode="decimal" step="any" min="1" max="24" value="21"></div>
+    </div>
+    <label for="xAdj">تنظیم برای بازار محلی (٪ بیشتر یا کمتر)</label>
+    <input id="xAdj" type="number" inputmode="decimal" step="any" value="0">
+    <label class="chk"><input type="checkbox" id="xDaily" checked> پیام روزانه: قیمت امروز و جمله‌ی انگیزشی</label>
+    <p class="note" id="notifState"></p>
+    <div class="tools">
+      <button type="button" class="ghost" id="notifBtn">🔔 فعال‌سازی اعلان</button>
+      <button type="button" class="ghost" id="notifTest">آزمایش اعلان</button>
+    </div>
+    <div class="box">اعلان وقتی قطعی می‌رسد که اپ باز باشد یا گوشی دوباره آنلاین شود. اعلان وقتی اپ بسته است، روی بعضی گوشی‌ها گاهی کار می‌کند و تضمین نیست.</div>
+  </section>
+
+  <section data-view="home">
+    <h2>ثبت معامله</h2>
+    <div class="seg" role="group" aria-label="نوع معامله">
+      <button type="button" class="buy" id="bBuy" aria-pressed="true">خرید</button>
+      <button type="button" class="sell" id="bSell" aria-pressed="false">فروش</button>
+    </div>
+    <div class="two">
+      <div><label for="g">چند گرم</label><input id="g" type="number" inputmode="decimal" step="any" min="0" placeholder="10"></div>
+      <div><label for="p">قیمت هر گرم</label><input id="p" type="number" inputmode="decimal" step="any" min="0" placeholder="8000"></div>
+    </div>
+    <label for="n">یادداشت (اختیاری)</label>
+    <input id="n" type="text" placeholder="مثلاً: قیمت بالا رفته">
+    <p class="err" id="err" role="alert"></p>
+    <button type="button" class="go" id="add">ذخیره معامله</button>
+  </section>
+
+  <section data-view="home">
+    <h2>قیمت هدف</h2>
+    <div class="two">
+      <div><label for="tSell">بفروش وقتی رسید به</label><input id="tSell" type="number" inputmode="decimal" step="any" min="0"></div>
+      <div><label for="tBuy">بخر وقتی رسید به</label><input id="tBuy" type="number" inputmode="decimal" step="any" min="0"></div>
+    </div>
+    <label for="now">قیمت امروز بازار</label>
+    <input id="now" type="number" inputmode="decimal" step="any" min="0">
+    <div class="tools" style="align-items:center"><button type="button" class="ghost" id="fetchBtn">📡 قیمت از اینترنت</button><span class="note" id="priceSrc" style="margin:0"></span></div>
+    <div class="box" id="tgtOut">قیمت امروز را بنویس.</div>
+    <p class="note">قیمت هر گرم با عیار و پولی که در بخش 🔔 اعلان‌ها تنظیم کرده‌ای حساب می‌شود. وقتی نت نیست، خودت بنویس. قیمت جهانی است و ممکن است با بازار محلی کمی فرق کند. منبع: gold-api.com و exchangerate-api.com</p>
+  </section>
+
+  <section data-view="partners">
+    <h2>تقسیم سود بین شریک‌ها</h2>
+    <div class="split" id="split"></div>
+    <p class="note">نام و درصد هر نفر را عوض کن، یا شریک را حذف و اضافه کن. مجموع باید ۱۰۰ باشد. قبل از حذف کسی، سهم او (به گرم) را از همین بخش یادداشت کن، چون سود با درصدهای فعلی حساب می‌شود.</p>
+    <div id="splitEdit"></div>
+  </section>
+
+  <section data-view="chart">
+    <h2>نمودار سود به گرم</h2>
+    <svg class="chart" id="chart" viewBox="0 0 300 120" role="img" aria-label="نمودار سود به گرم"></svg>
+    <p class="note" id="chartNote"></p>
+  </section>
+
+  <section data-view="sim">
+    <h2>اگر بفروشم و دوباره بخرم؟</h2>
+    <div class="two">
+      <div><label for="sg">گرم</label><input id="sg" type="number" inputmode="decimal" step="any" min="0" value="10"></div>
+      <div><label for="s1">قیمت فروش</label><input id="s1" type="number" inputmode="decimal" step="any" min="0" value="8000"></div>
+    </div>
+    <div class="two">
+      <div><label for="s2">قیمت خرید دوباره</label><input id="s2" type="number" inputmode="decimal" step="any" min="0" value="7600"></div>
+      <div><label for="sf">فرق خرید و فروش طلافروش (٪)</label><input id="sf" type="number" inputmode="decimal" step="any" min="0" value="2"></div>
+    </div>
+    <div class="box" id="simOut"></div>
+  </section>
+
+  <section data-view="settings">
+    <h2>تنظیم شروع</h2>
+    <label for="init">طلای اولیه (گرم)</label>
+    <input id="init" type="number" inputmode="decimal" step="any" min="0" value="10">
+    <p class="note">سود نسبت به همین مقدار حساب می‌شود. ۱۰ گرم ۲۱ عیار تقریباً ۸.۷۵ گرم طلای خالص است.</p>
+  </section>
+
+  <section data-view="history">
+    <h2>تاریخچه</h2>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <section data-view="settings">
+    <h2>پشتیبان‌گیری</h2>
+    <p class="note" style="margin-top:0">متن زیر همه‌ی اطلاعاتت است. کپی کن و جایی نگه دار؛ برای برگرداندن، متن را اینجا بچسبان.</p>
+    <textarea id="bk" aria-label="متن پشتیبان"></textarea>
+    <p class="err" id="bkErr" role="alert"></p>
+    <div class="tools">
+      <button type="button" class="ghost" id="bkGen">ساخت متن پشتیبان</button>
+      <button type="button" class="ghost" id="bkCopy">کپی</button>
+      <button type="button" class="ghost" id="bkLoad">برگرداندن از متن</button>
+    </div>
+  </section>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<nav class="side" id="side" aria-label="منوی اصلی" aria-hidden="true">
+  <div class="sideHead"><span>Gold Ledger</span><button type="button" class="menuBtn" id="sideClose" aria-label="بستن منو">✕</button></div>
+  <button type="button" data-go="home"><i>🏠</i>صفحه‌ی اصلی</button>
+  <button type="button" data-go="history"><i>🕘</i>تاریخچه</button>
+  <button type="button" data-go="partners"><i>👥</i>شریک‌ها</button>
+  <button type="button" data-go="chart"><i>📈</i>نمودار</button>
+  <button type="button" data-go="sim"><i>🧮</i>شبیه‌ساز</button>
+  <button type="button" data-go="alerts"><i>🛎️</i>اعلان‌ها</button>
+  <button type="button" data-go="rules"><i>📜</i>قوانین</button>
+  <button type="button" data-go="quote"><i>💬</i>انگیزه</button>
+  <button type="button" data-go="settings"><i>⚙️</i>تنظیمات و پشتیبان</button>
+</nav>
+<script>
+(function(){
+  var KEY="goldLedgerOfflineV1";
+  var state={init:10,trades:[],tSell:null,tBuy:null,partners:[{n:"من",p:34},{n:"مادر",p:33},{n:"خاله",p:33}],x:{rules:["فقط وقتی قیمت ۵٪ یا بیشتر از قیمت خرید بالا رفت، فکر فروش کن.","هر خرید و فروش با اطلاع مادرم باشد.","بیشتر از سهم خودم ریسک نمی‌کنم و قرض نمی‌گیرم.","اگر قیمت ۱۰٪ پایین آمد، عجله نکن؛ صبر کن و دوباره حساب کن.","هر معامله را همان لحظه در دفتر ثبت می‌کنم.","فرق قیمت خرید و فروش طلافروش را قبل از معامله می‌پرسم."],showQuote:false,qOff:0,qDay:null,notify:false,daily:true,cur:"AFN",karat:21,adj:0,price:null,priceT:null,priceSrc:null,alert:{},lastDaily:null}};
+  var type="buy";
+  var $=function(id){return document.getElementById(id)};
+  function load(){
+    try{var r=localStorage.getItem(KEY);if(r){merge(JSON.parse(r));}}catch(e){}
+  }
+  function merge(d){
+    if(!d||!Array.isArray(d.trades))return false;
+    state.trades=d.trades.filter(function(t){return t&&(t.type==="buy"||t.type==="sell")&&t.grams>0&&t.price>0});
+    if(typeof d.init==="number"&&d.init>=0)state.init=d.init;
+    state.tSell=typeof d.tSell==="number"?d.tSell:null;
+    state.tBuy=typeof d.tBuy==="number"?d.tBuy:null;
+    if(d.x&&typeof d.x==="object"){state.x=Object.assign({},state.x,d.x);}
+    if(Array.isArray(d.partners)&&d.partners.length)state.partners=d.partners.map(function(x){return{n:String(x.n||"").slice(0,20),p:Number(x.p)||0}});
+    return true;
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){} if(window.GLext){try{GLext.sync();}catch(e){}}}
+  function fmt(n,d){return isFinite(n)?Number(n).toLocaleString("en-US",{maximumFractionDigits:d==null?2:d}):"0"}
+  function calc(){
+    var g=state.init,cash=0,last=null,buyG=0,buyCost=0,pts=[];
+    state.trades.forEach(function(t){
+      if(t.type==="buy"){g+=t.grams;cash-=t.grams*t.price;buyG+=t.grams;buyCost+=t.grams*t.price;}
+      else{g-=t.grams;cash+=t.grams*t.price;}
+      last=t.price;pts.push(g+cash/t.price-state.init);
+    });
+    var profit=last?g+cash/last-state.init:0;
+    return{g:g,cash:cash,last:last,profit:profit,avg:buyG?buyCost/buyG:null,pts:pts};
+  }
+  function setType(t){type=t;$("bBuy").setAttribute("aria-pressed",t==="buy");$("bSell").setAttribute("aria-pressed",t==="sell");}
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function renderList(){
+    var ul=$("list");ul.innerHTML="";
+    if(!state.trades.length){ul.appendChild(el("li","empty","هنوز معامله‌ای ثبت نشده."));return;}
+    state.trades.slice().reverse().forEach(function(t){
+      var li=el("li"),left=el("div"),top=el("div");
+      top.appendChild(el("span","pill "+t.type,t.type==="buy"?"خرید":"فروش"));
+      top.appendChild(el("span","num"," "+fmt(t.grams,3)+" گرم × "+fmt(t.price,0)));
+      left.appendChild(top);left.appendChild(el("div","meta",t.date+(t.note?" - "+t.note:"")));
+      var del=el("button","del","حذف");del.type="button";del.setAttribute("aria-label","حذف این معامله");
+      del.onclick=function(){state.trades=state.trades.filter(function(x){return x.id!==t.id});save();render();};
+      li.appendChild(left);li.appendChild(del);ul.appendChild(li);
+    });
+  }
+  function renderSplit(c){
+    var s=$("split");s.innerHTML="";
+    state.partners.forEach(function(x){
+      var r=el("div","r");r.appendChild(el("span",null,x.n+" ("+fmt(x.p,1)+"٪)"));
+      var v=c.profit*x.p/100,b=el("b","num "+(v>0.0005?"up":v<-0.0005?"down":""),(v>0.0005?"+":"")+fmt(v,3)+" گرم");
+      r.appendChild(b);s.appendChild(r);
+    });
+    var tot=state.partners.reduce(function(a,x){return a+x.p},0);
+    if(Math.abs(tot-100)>0.01){s.appendChild(el("p","err","مجموع درصدها "+fmt(tot,1)+" است، باید ۱۰۰ باشد."));}
+  }
+  function buildSplitEdit(){
+    var box=$("splitEdit");box.innerHTML="";
+    state.partners.forEach(function(x,i){
+      var w=el("div","prow"),a=el("div"),b=el("div"),c3=el("div");
+      var l1=el("label",null,"نام");l1.setAttribute("for","pn"+i);
+      var n=el("input");n.id="pn"+i;n.type="text";n.value=x.n;n.style.direction="rtl";n.maxLength=20;
+      var l2=el("label",null,"درصد");l2.setAttribute("for","pp"+i);
+      var p=el("input");p.id="pp"+i;p.type="number";p.inputMode="decimal";p.step="any";p.min="0";p.value=x.p;
+      n.oninput=function(){state.partners[i].n=n.value.slice(0,20);save();renderSplit(calc());};
+      p.oninput=function(){state.partners[i].p=Math.max(0,parseFloat(p.value)||0);save();renderSplit(calc());};
+      var rm=el("button","del","حذف");rm.type="button";rm.setAttribute("aria-label","حذف شریک "+x.n);
+      if(state.partners.length<2){rm.disabled=true;}
+      var armed=false,tm;
+      rm.onclick=function(){
+        if(!armed){armed=true;rm.textContent="مطمئنی؟";rm.classList.add("arm");
+          tm=setTimeout(function(){armed=false;rm.textContent="حذف";rm.classList.remove("arm");},3500);return;}
+        clearTimeout(tm);state.partners.splice(i,1);save();buildSplitEdit();renderSplit(calc());
+      };
+      a.appendChild(l1);a.appendChild(n);b.appendChild(l2);b.appendChild(p);c3.appendChild(rm);
+      w.appendChild(a);w.appendChild(b);w.appendChild(c3);box.appendChild(w);
+    });
+    var t=el("div","tools");
+    var add=el("button","ghost","➕ افزودن شریک");add.type="button";
+    add.onclick=function(){state.partners.push({n:"شریک جدید",p:0});save();buildSplitEdit();renderSplit(calc());
+      var q=$("pn"+(state.partners.length-1));if(q){q.focus();q.select();}};
+    var eq=el("button","ghost","⚖️ تقسیم مساوی");eq.type="button";
+    eq.onclick=function(){var n=state.partners.length,each=Math.floor(10000/n)/100,rest=Math.round((100-each*n)*100)/100;
+      state.partners.forEach(function(q,k){q.p=k===0?Math.round((each+rest)*100)/100:each;});save();buildSplitEdit();renderSplit(calc());};
+    t.appendChild(add);t.appendChild(eq);box.appendChild(t);
+  }
+  function renderChart(c){
+    var svg=$("chart");svg.innerHTML="";var ns="http://www.w3.org/2000/svg";
+    var pts=c.pts;$("chartNote").textContent=pts.length<2?"بعد از دو معامله نمودار نشان داده می‌شود.":"هر نقطه = سود/ضرر بعد از یک معامله (به گرم).";
+    function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
+    if(pts.length<2){return;}
+    var mn=Math.min(0,Math.min.apply(null,pts)),mx=Math.max(0,Math.max.apply(null,pts));
+    if(mx-mn<1e-9){mx=mn+1;}
+    var W=300,H=120,pad=14;
+    function X(i){return pad+i*(W-2*pad)/(pts.length-1)}
+    function Y(v){return H-pad-(v-mn)*(H-2*pad)/(mx-mn)}
+    mk("line",{x1:pad,x2:W-pad,y1:Y(0),y2:Y(0),stroke:"#2e2a1e","stroke-width":1,"stroke-dasharray":"3 3"});
+    mk("polyline",{points:pts.map(function(v,i){return X(i)+","+Y(v)}).join(" "),fill:"none",stroke:"#D4AF37","stroke-width":2.4,"stroke-linejoin":"round"});
+    pts.forEach(function(v,i){mk("circle",{cx:X(i),cy:Y(v),r:3,fill:v>=0?"#D4AF37":"#8a6d1f"});});
+  }
+  function renderTargets(c){
+    var now=parseFloat($("now").value),out=$("tgtOut"),msgs=[];
+    if(!(now>0)){out.textContent="قیمت امروز را بنویس.";return;}
+    if(state.tSell>0){msgs.push(now>=state.tSell?"وقت فروش رسیده (قیمت از هدف فروش بالاتر است).":"تا هدف فروش: "+fmt(state.tSell-now,0)+" مانده.");}
+    if(state.tBuy>0){msgs.push(now<=state.tBuy?"وقت خرید رسیده (قیمت از هدف خرید پایین‌تر است).":"تا هدف خرید: "+fmt(now-state.tBuy,0)+" فاصله.");}
+    if(c.avg){var d=(now/c.avg-1)*100;msgs.push("نسبت به میانگین خریدت: "+(d>0?"+":"")+fmt(d,1)+"٪");}
+    out.textContent=msgs.length?msgs.join(" | "):"یک هدف خرید یا فروش بنویس.";
+  }
+  function sim(){
+    var g=parseFloat($("sg").value),a=parseFloat($("s1").value),b=parseFloat($("s2").value),f=parseFloat($("sf").value)||0,o=$("simOut");
+    if(!(g>0&&a>0&&b>0)){o.textContent="عددها را کامل کن.";return;}
+    var back=g*a*(1-f/200)/(b*(1+f/200)),d=back-g;
+    o.textContent="بعد از معامله: "+fmt(back,3)+" گرم | تفاوت: "+(d>0?"+":"")+fmt(d,3)+" گرم"+(d<=0?" (سود ندارد)":"");
+  }
+  function render(){
+    var c=calc();
+    $("grams").textContent=fmt(c.g,3);$("cash").textContent=fmt(c.cash,0);
+    var p=$("profit");p.textContent=(c.profit>0.0005?"+":"")+fmt(c.profit,3);
+    p.className=c.profit>0.0005?"up":c.profit<-0.0005?"down":"";
+    $("avg").textContent=c.avg?fmt(c.avg,0):"-";
+    $("lastcnt").textContent=(c.last?fmt(c.last,0):"-")+" / "+state.trades.length;
+    $("init").value=state.init;
+    $("tSell").value=state.tSell||"";$("tBuy").value=state.tBuy||"";
+    renderList();renderSplit(c);renderChart(c);renderTargets(c);sim();
+    if(window.GLext){try{GLext.refresh();}catch(e){}}
+  }
+  $("bBuy").onclick=function(){setType("buy")};$("bSell").onclick=function(){setType("sell")};
+  $("add").onclick=function(){
+    var g=parseFloat($("g").value),p=parseFloat($("p").value),err=$("err");err.textContent="";
+    if(!(g>0)){err.textContent="مقدار گرم را درست وارد کن.";return;}
+    if(!(p>0)){err.textContent="قیمت هر گرم را درست وارد کن.";return;}
+    var c=calc();
+    if(type==="sell"&&g>c.g+1e-9){err.textContent="بیشتر از طلای موجودت ("+fmt(c.g,3)+" گرم) نمی‌توانی بفروشی.";return;}
+    var d=new Date();
+    state.trades.push({id:Date.now(),type:type,grams:g,price:p,note:$("n").value.trim(),date:d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()});
+    save();$("g").value="";$("p").value="";$("n").value="";$("now").value=p;render();
+  };
+  $("init").addEventListener("input",function(){var v=parseFloat(this.value);if(v>=0){state.init=v;save();var c=calc();$("grams").textContent=fmt(c.g,3);$("profit").textContent=fmt(c.profit,3);renderSplit(c);renderChart(c);}});
+  $("tSell").addEventListener("input",function(){state.tSell=parseFloat(this.value)||null;save();renderTargets(calc());});
+  $("tBuy").addEventListener("input",function(){state.tBuy=parseFloat(this.value)||null;save();renderTargets(calc());});
+  $("now").addEventListener("input",function(){renderTargets(calc());});
+  ["sg","s1","s2","sf"].forEach(function(id){$(id).addEventListener("input",sim)});
+  $("bkGen").onclick=function(){$("bk").value=JSON.stringify(state);$("bkErr").textContent="";};
+  $("bkCopy").onclick=function(){
+    var t=$("bk");if(!t.value)t.value=JSON.stringify(state);t.select();
+    try{document.execCommand("copy");$("bkErr").textContent="کپی شد.";}catch(e){$("bkErr").textContent="متن را با دست انتخاب و کپی کن.";}
+  };
+  $("bkLoad").onclick=function(){
+    var e=$("bkErr");
+    try{var d=JSON.parse($("bk").value);if(!merge(d)){e.textContent="این متن پشتیبان معتبر نیست.";return;}
+      save();buildSplitEdit();render();e.textContent="اطلاعات برگردانده شد.";}
+    catch(x){e.textContent="این متن پشتیبان معتبر نیست.";}
+  };
+  window.GL={state:state,save:save,render:render,calc:calc,fmt:fmt};
+  load();buildSplitEdit();render();
+})();
+</script>
+<script>
+(function(){
+  var G=window.GL; if(!G){return;}
+  var S=G.state, fmt=G.fmt;
+  var $=function(i){return document.getElementById(i)};
+  function X(){return S.x}
+  var QUOTES=[
+    "امروز یک قدم کوچک بردار؛ فردا از خودت تشکر می‌کنی.",
+    "صبر، سودآورترین معامله‌ی دنیاست.",
+    "ثبت کردن نصف موفقیت است؛ هر معامله را بنویس.",
+    "ضرر کوچک را بپذیر تا ضرر بزرگ سراغت نیاید.",
+    "ثروت را ساعت‌به‌ساعت نمی‌سازند، سال‌به‌سال می‌سازند.",
+    "وقتی دلت گرفت، یک کار کوچک را تمام کن؛ حالت بهتر می‌شود.",
+    "تصمیم عجولانه گران تمام می‌شود، تصمیم حساب‌شده ارزان.",
+    "مهارت، سرمایه‌ای است که هیچ‌کس نمی‌تواند از تو بگیرد.",
+    "هر روز یک درصد بهتر شو؛ سال دیگر خودت را نمی‌شناسی.",
+    "رویای بزرگ داشته باش، قدم‌های کوچک بردار.",
+    "آدم باتجربه هم اشتباه می‌کند؛ فرقش این است که یادداشت می‌کند و درس می‌گیرد.",
+    "اول حفظ سرمایه، بعد فکر سود.",
+    "ریسک را به اندازه‌ی سهم خودت بپذیر، نه بیشتر.",
+    "یک پروژه‌ی تمام‌شده از ده پروژه‌ی نیمه‌کاره باارزش‌تر است.",
+    "استراحت هم جزو کار است؛ امروز یک قدم‌زدن را فراموش نکن.",
+    "دوست خوب یک گنج است؛ قدرش را بدان.",
+    "از ترس‌ها عبور کن؛ آن طرفش جای بزرگ‌تری است.",
+    "وقتی قیمت بالا و پایین می‌شود، آرامش تو باید ثابت بماند.",
+    "قانون‌هایت را بنویس و وقتی هیجان‌زده شدی، فقط همان‌ها را بخوان.",
+    "قطره‌قطره دریا می‌شود.",
+    "امروز بهتر از دیروز، فردا بهتر از امروز.",
+    "پول ابزار است، هدف نیست؛ هدف تو آزادی و آرامش است.",
+    "به خودت زمان بده؛ گل هم در یک شب باز نمی‌شود.",
+    "اگر امروز سخت است، یعنی داری قوی می‌شوی.",
+    "خودت را با دیگران مقایسه نکن؛ فقط با دیروزِ خودت مسابقه بده.",
+    "هر خط کدی که می‌نویسی، یک آجر از آینده‌ات است.",
+    "ساده بساز، درست بساز، تمام کن.",
+    "اعتماد آرام‌آرام ساخته می‌شود؛ با راستی و حساب‌وکتاب روشن.",
+    "یک شب خوب بخواب؛ خیلی از مشکلات صبح کوچک‌تر می‌شوند.",
+    "تو از چیزی که فکر می‌کنی قوی‌تری."
+  ];
+  var tt;
+  function toast(m){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true;},7000);}
+  function dayIdx(){return Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);}
+
+  /* ----- panels ----- */
+  document.querySelectorAll(".chip").forEach(function(b){
+    b.addEventListener("click",function(){
+      var p=$(b.getAttribute("data-panel")),open=p.hidden;
+      p.hidden=!open;b.setAttribute("aria-expanded",open?"true":"false");
+      if(open&&p.scrollIntoView){p.scrollIntoView({behavior:"smooth",block:"nearest"});}
+    });
+  });
+
+  /* ----- quotes ----- */
+  function curQuote(){
+    var x=X();
+    if(x.qDay!==dayIdx()){x.qDay=dayIdx();x.qOff=0;}
+    var i=(dayIdx()+(x.qOff||0))%QUOTES.length;if(i<0){i+=QUOTES.length;}
+    return QUOTES[i];
+  }
+  function showQuote(){
+    var q=curQuote();$("qText").textContent=q;
+    var bar=$("quoteBar");bar.hidden=!X().showQuote;bar.textContent="💬 "+q;
+    $("qShow").checked=!!X().showQuote;
+  }
+  $("qNext").onclick=function(){X().qOff=(X().qOff||0)+1;G.save();showQuote();};
+  $("qShow").onchange=function(){X().showQuote=this.checked;G.save();showQuote();};
+
+  /* ----- rules ----- */
+  function renderRules(){
+    var ul=$("ruleList");ul.innerHTML="";
+    var rules=X().rules||[];
+    if(!rules.length){var e=document.createElement("li");e.className="empty";e.textContent="هنوز قانونی ننوشته‌ای.";ul.appendChild(e);return;}
+    rules.forEach(function(r,i){
+      var li=document.createElement("li");
+      var sp=document.createElement("span");sp.className="rt";sp.textContent=(i+1)+". "+r;
+      var d=document.createElement("button");d.type="button";d.className="del";d.textContent="حذف";
+      d.setAttribute("aria-label","حذف این قانون");
+      d.onclick=function(){X().rules.splice(i,1);G.save();renderRules();};
+      li.appendChild(sp);li.appendChild(d);ul.appendChild(li);
+    });
+  }
+  $("ruleAdd").onclick=function(){
+    var v=$("ruleIn").value.trim();if(!v){return;}
+    if(!X().rules){X().rules=[];}
+    X().rules.push(v.slice(0,200));$("ruleIn").value="";G.save();renderRules();
+  };
+  $("ruleIn").addEventListener("keydown",function(e){if(e.key==="Enter"){$("ruleAdd").click();}});
+
+  /* ----- settings fields ----- */
+  $("xCur").addEventListener("input",function(){var v=this.value.replace(/[^a-zA-Z]/g,"").toUpperCase().slice(0,3);this.value=v;if(v.length===3){X().cur=v;G.save();}});
+  $("xKarat").addEventListener("input",function(){var v=parseFloat(this.value);if(v>=1&&v<=24){X().karat=v;G.save();}});
+  $("xAdj").addEventListener("input",function(){var v=parseFloat(this.value);X().adj=isFinite(v)?v:0;G.save();});
+  $("xDaily").addEventListener("change",function(){X().daily=this.checked;G.save();});
+
+  /* ----- price ----- */
+  var GOLD="https://api.gold-api.com/price/XAU", FX="https://open.er-api.com/v6/latest/USD";
+  var fromNet=false, lastCheck=0;
+  function getJSON(u){
+    var c=("AbortController" in window)?new AbortController():null,t=setTimeout(function(){if(c){c.abort();}},9000);
+    return fetch(u,{cache:"no-store",signal:c?c.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok){throw new Error("http "+r.status);}return r.json();});
+  }
+  function fetchPrice(){
+    var x=X(),cur=(x.cur||"USD").toUpperCase();
+    return Promise.all([getJSON(GOLD),cur==="USD"?Promise.resolve({rates:{USD:1}}):getJSON(FX)]).then(function(a){
+      var oz=Number(a[0]&&a[0].price),rate=a[1]&&a[1].rates?Number(a[1].rates[cur]):NaN;
+      if(!(oz>0)||!(rate>0)){throw new Error("bad data");}
+      var k=Number(x.karat)||21,adj=Number(x.adj)||0;
+      return oz/31.1034768*(k/24)*rate*(1+adj/100);
+    });
+  }
+  function timeTxt(t){
+    var d=new Date(t),hm=d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+    return new Date().toDateString()===d.toDateString()?("امروز "+hm):(d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" "+hm);
+  }
+  function srcText(){
+    var x=X(),el=$("priceSrc");
+    if(!x.price||!x.priceT){el.textContent="";return;}
+    el.textContent=(x.priceSrc==="net"?"📡 از اینترنت · ":"✍️ دستی · ")+timeTxt(x.priceT);
+  }
+  function setNow(v){
+    var el=$("now");el.value=Math.round(v);
+    fromNet=true;el.dispatchEvent(new Event("input",{bubbles:true}));fromNet=false;
+  }
+  $("now").addEventListener("input",function(){
+    if(fromNet){return;}
+    var v=parseFloat(this.value),x=X();
+    x.price=v>0?v:null;x.priceT=Date.now();x.priceSrc="manual";G.save();srcText();
+  });
+
+  /* ----- notifications ----- */
+  function notifOK(){return ("Notification" in window)&&("serviceWorker" in navigator);}
+  function notify(title,body){
+    if(!notifOK()||Notification.permission!=="granted"){return;}
+    navigator.serviceWorker.ready.then(function(r){
+      return r.showNotification(title,{body:body,icon:"icon-192.png",badge:"icon-192.png",tag:"gold-alert",renotify:true,lang:"fa",dir:"rtl"});
+    }).catch(function(){});
+  }
+  function updateNotifUI(){
+    var st=$("notifState"),b=$("notifBtn"),t=$("notifTest");
+    if(!notifOK()){st.textContent="این نسخه اعلان سیستمی ندارد؛ از اپ نصب‌شده (PWA) استفاده کن.";b.disabled=true;t.disabled=true;return;}
+    if(Notification.permission==="denied"){st.textContent="اجازه‌ی اعلان در تنظیمات Chrome بسته است.";b.disabled=true;t.disabled=true;return;}
+    b.disabled=false;t.disabled=false;
+    if(X().notify&&Notification.permission==="granted"){st.textContent="✅ اعلان روشن است";b.textContent="🔕 خاموش کردن اعلان";}
+    else{st.textContent="اعلان خاموش است";b.textContent="🔔 فعال‌سازی اعلان";}
+  }
+  function registerPeriodic(){
+    if(!("serviceWorker" in navigator)){return;}
+    navigator.serviceWorker.ready.then(function(r){
+      if(!r.periodicSync||!navigator.permissions){return;}
+      return navigator.permissions.query({name:"periodic-background-sync"}).then(function(p){
+        if(p.state==="granted"){return r.periodicSync.register("gold-check",{minInterval:6*36e5});}
+      });
+    }).catch(function(){});
+  }
+  $("notifBtn").onclick=function(){
+    if(!notifOK()){return;}
+    if(X().notify&&Notification.permission==="granted"){X().notify=false;G.save();updateNotifUI();return;}
+    Notification.requestPermission().then(function(p){
+      if(p==="granted"){X().notify=true;G.save();registerPeriodic();notify("Gold Ledger","اعلان‌ها روشن شد ✅");}
+      else{toast("اجازه داده نشد.");}
+      updateNotifUI();
+    });
+  };
+  $("notifTest").onclick=function(){
+    if(notifOK()&&Notification.permission==="granted"){notify("Gold Ledger","این یک اعلان آزمایشی است ✅");}
+    else{toast("اول اعلان را فعال کن.");}
+  };
+
+  function checkTargets(price){
+    var x=X(),now=Date.now(),hits=[];
+    if(!x.alert){x.alert={};}
+    if(S.tSell>0&&price>=S.tSell&&now-(x.alert.sell||0)>6*36e5){x.alert.sell=now;hits.push(["وقت فروش 🔔","قیمت "+fmt(price,0)+" به هدف فروش ("+fmt(S.tSell,0)+") رسید."]);}
+    if(S.tBuy>0&&price<=S.tBuy&&now-(x.alert.buy||0)>6*36e5){x.alert.buy=now;hits.push(["وقت خرید 🔔","قیمت "+fmt(price,0)+" به هدف خرید ("+fmt(S.tBuy,0)+") رسید."]);}
+    hits.forEach(function(h){toast(h[0]+" "+h[1]);if(x.notify){notify(h[0],h[1]);}});
+    if(!hits.length&&x.notify&&x.daily!==false&&x.lastDaily!==dayIdx()){
+      x.lastDaily=dayIdx();notify("قیمت امروز: "+fmt(price,0),curQuote());
+    }
+    G.save();
+    return hits.length;
+  }
+
+  function doCheck(manual){
+    var btn=$("fetchBtn");
+    if(!navigator.onLine){
+      if(manual){$("priceSrc").textContent="نت نیست؛ قیمت را خودت بنویس.";}
+      return;
+    }
+    lastCheck=Date.now();
+    if(manual){btn.disabled=true;$("priceSrc").textContent="در حال گرفتن قیمت...";}
+    fetchPrice().then(function(v){
+      var x=X();x.price=v;x.priceT=Date.now();x.priceSrc="net";
+      setNow(v);G.save();srcText();
+      var hit=checkTargets(v);
+      if(!hit){toast("قیمت به‌روز شد: "+fmt(v,0));}
+    }).catch(function(){
+      if(manual){$("priceSrc").textContent="نشد؛ قیمت را خودت بنویس یا بعداً دوباره بزن.";}
+    }).then(function(){btn.disabled=false;});
+  }
+  $("fetchBtn").onclick=function(){doCheck(true);};
+  window.addEventListener("online",function(){setTimeout(function(){doCheck(false);},1500);});
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible"&&Date.now()-lastCheck>10*60*1000){doCheck(false);}
+  });
+
+  /* ----- sync settings for the service worker ----- */
+  function sync(){
+    if(!window.caches){return;}
+    var x=X(),d={tSell:S.tSell,tBuy:S.tBuy,cur:x.cur,karat:x.karat,adj:x.adj,notify:x.notify,alert:x.alert||{}};
+    caches.open("gold-settings").then(function(c){
+      return c.put("settings.json",new Response(JSON.stringify(d),{headers:{"Content-Type":"application/json"}}));
+    }).catch(function(){});
+  }
+
+  /* ----- refresh from state ----- */
+  function refresh(){
+    var x=X();
+    $("xCur").value=x.cur||"AFN";$("xKarat").value=x.karat||21;$("xAdj").value=x.adj||0;$("xDaily").checked=x.daily!==false;
+    showQuote();renderRules();updateNotifUI();
+    if(!$("now").value&&x.price>0){setNow(x.price);}
+    srcText();
+  }
+  window.GLext={refresh:refresh,sync:sync};
+  refresh();sync();
+  if(X().notify){registerPeriodic();}
+  setTimeout(function(){doCheck(false);},1200);
+})();
+</script>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var side=$("side"),scrim=$("scrim"),btn=$("menuBtn"),NAMES={home:1,history:1,partners:1,chart:1,sim:1,alerts:1,rules:1,quote:1,settings:1};
+  var items=Array.prototype.slice.call(side.querySelectorAll("[data-go]"));
+  function openMenu(){
+    side.classList.add("open");side.setAttribute("aria-hidden","false");scrim.hidden=false;
+    btn.setAttribute("aria-expanded","true");
+    var cur=side.querySelector('[aria-current="page"]')||items[0];if(cur){cur.focus();}
+  }
+  function closeMenu(back){
+    side.classList.remove("open");side.setAttribute("aria-hidden","true");scrim.hidden=true;
+    btn.setAttribute("aria-expanded","false");if(back){btn.focus();}
+  }
+  function readView(){var h=(location.hash||"").replace("#","");return NAMES[h]?h:"home";}
+  function show(v){
+    var first=null;
+    document.querySelectorAll("[data-view]").forEach(function(sec){
+      var on=(" "+sec.getAttribute("data-view")+" ").indexOf(" "+v+" ")>=0;
+      if(on&&!first&&sec.id!=="pQuote0"){first=sec;}
+      sec.hidden=!on;
+    });
+    items.forEach(function(b){
+      if(b.getAttribute("data-go")===v){b.setAttribute("aria-current","page");}else{b.removeAttribute("aria-current");}
+    });
+    window.scrollTo(0,0);
+  }
+  items.forEach(function(b){
+    b.addEventListener("click",function(){
+      var v=b.getAttribute("data-go");
+      if(readView()===v){show(v);}else{location.hash=v;}
+      closeMenu(true);
+    });
+  });
+  btn.addEventListener("click",function(){side.classList.contains("open")?closeMenu(true):openMenu();});
+  $("sideClose").addEventListener("click",function(){closeMenu(true);});
+  scrim.addEventListener("click",function(){closeMenu(true);});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&side.classList.contains("open")){closeMenu(true);}});
+  window.addEventListener("hashchange",function(){show(readView());});
+  show(readView());
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById("offBadge");
+  function set(ok,msg){b.textContent=msg;b.className="badge "+(ok?"ok":"wait");}
+  if(location.protocol!=="http:"&&location.protocol!=="https:"){set(true,"📁 نسخه‌ی فایل: بدون کش و بدون نت کار می‌کند");return;}
+  if(!("serviceWorker" in navigator)||!window.caches){set(false,"⚠️ این مرورگر آفلاین را پشتیبانی نمی‌کند");return;}
+  function check(){
+    caches.keys().then(function(k){
+      if(!k.length){set(false,"⏳ برای آفلاین، یک بار با اینترنت باز بماند");return;}
+      return caches.open(k[k.length-1]).then(function(c){return c.match("./index.html");}).then(function(h){
+        set(!!h,h?"✅ آماده‌ی آفلاین":"⏳ در حال آماده‌سازی...");
+      });
+    }).catch(function(){set(false,"⏳ در حال بررسی...");});
+  }
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("service-worker.js")
+      .then(function(){return navigator.serviceWorker.ready;})
+      .then(function(){setTimeout(check,800);})
+      .catch(function(){ if(navigator.onLine){set(false,"⚠️ ثبت آفلاین ناموفق بود");}else{check();} });
+    if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
+  });
+  window.addEventListener("online",check);
+})();
+</script>
+</body>
+</html>
